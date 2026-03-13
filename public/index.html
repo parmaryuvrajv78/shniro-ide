@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shniro IDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+
+<!-- Favicon for browsers -->
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+<!-- PNG Favicons -->
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+
+<!-- Apple Touch Icon (iPhone/iPad) -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<!-- Android / PWA Icons -->
+<link rel="icon" type="image/png" sizes="192x192" href="/web-app-manifest-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/web-app-manifest-512x512.png">
+
+<!-- Web App Manifest -->
+<link rel="manifest" href="/site.webmanifest">
+</head>
+<body>
+<div id="app">
+  <!-- TOP BAR -->
+  <header id="topbar">
+    <div class="logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">Shniro</span>
+      <span class="logo-tag">IDE</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top" id="btn-new" title="New Project"><span class="icon">⊕</span>New</button>
+      <button class="btn-top" id="btn-open" title="Open Project"><span class="icon">⊙</span>Open</button>
+      <button class="btn-top" id="btn-save" title="Save (Ctrl+S)"><span class="icon">⊘</span>Save</button>
+      <div class="divider-v"></div>
+      <button class="btn-top" id="btn-import" title="Import Files"><span class="icon">↑</span>Import</button>
+      <button class="btn-top btn-accent" id="btn-export" title="Export ZIP"><span class="icon">↓</span>Export</button>
+      <div class="divider-v"></div>
+      <button class="btn-top" id="btn-format" title="Format Code (Shift+Alt+F)"><span class="icon">≡</span>Format</button>
+      <button class="btn-top btn-run" id="btn-run" title="Run Preview"><span class="icon">▶</span>Run</button>
+    </div>
+    <div class="top-right">
+      <span class="project-name" id="project-name-label">untitled-project</span>
+      <div class="status-dot" id="status-dot" title="Saved"></div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="workspace">
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">EXPLORER</span>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="btn-new-file" title="New File">+</button>
+          <button class="icon-btn" id="btn-new-folder" title="New Folder">⊞</button>
+          <button class="icon-btn" id="btn-collapse-all" title="Collapse All">⊟</button>
+        </div>
+      </div>
+      <div id="file-tree"></div>
+      <div class="sidebar-footer">
+        <div class="footer-item" id="toggle-visual-mode">
+          <span class="footer-icon">◈</span>
+          <span>Visual Edit Mode</span>
+          <div class="toggle-switch" id="visual-toggle"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- EDITOR PANEL -->
+    <div id="editor-panel">
+      <div id="tabs-bar">
+        <div id="tabs-container"></div>
+        <div class="tabs-overflow"></div>
+      </div>
+      <div id="editor-container">
+        <div id="monaco-editor"></div>
+        <div id="editor-status-bar">
+          <span id="cursor-pos">Ln 1, Col 1</span>
+          <span id="file-lang">HTML</span>
+          <span id="encoding">UTF-8</span>
+          <span id="indent-info">Spaces: 2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESIZE HANDLE -->
+    <div id="resize-handle" class="resize-handle-h"></div>
+
+    <!-- PREVIEW PANEL -->
+    <div id="preview-panel">
+      <div id="preview-toolbar">
+        <span class="panel-label">PREVIEW</span>
+        <div class="preview-tools">
+          <button class="preview-btn active" id="device-desktop" title="Desktop">⊡</button>
+          <button class="preview-btn" id="device-tablet" title="Tablet">▭</button>
+          <button class="preview-btn" id="device-mobile" title="Mobile">▯</button>
+          <div class="divider-v"></div>
+          <button class="preview-btn" id="btn-refresh-preview" title="Refresh">↻</button>
+          <button class="preview-btn" id="btn-open-new-tab" title="Open in new tab">⊹</button>
+        </div>
+        <div class="visual-mode-indicator" id="visual-mode-badge">VISUAL MODE</div>
+      </div>
+      <div id="preview-wrapper">
+        <div id="preview-frame-container">
+          <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+          <div id="visual-overlay" style="display:none;"></div>
+          <div id="selection-box" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSOLE PANEL -->
+  <div id="console-panel" class="panel-collapsed">
+    <div id="console-header">
+      <div class="console-tabs">
+        <button class="console-tab active" data-tab="console">CONSOLE</button>
+        <button class="console-tab" data-tab="problems">PROBLEMS</button>
+        <button class="console-tab" data-tab="output">OUTPUT</button>
+      </div>
+      <div class="console-actions">
+        <button class="icon-btn" id="btn-clear-console" title="Clear">⊗</button>
+        <button class="icon-btn" id="btn-toggle-console" title="Toggle Console">⌄</button>
+      </div>
+    </div>
+    <div id="console-body">
+      <div id="console-output"></div>
+    </div>
+  </div>
+
+  <!-- PROPERTIES PANEL (Visual Mode) -->
+  <div id="properties-panel" style="display:none;">
+    <div id="props-header">
+      <span class="props-title">ELEMENT PROPERTIES</span>
+      <button class="icon-btn" id="btn-close-props">✕</button>
+    </div>
+    <div id="props-body">
+      <div class="prop-section">
+        <div class="prop-section-title">ELEMENT</div>
+        <div class="prop-row"><span class="prop-label">Tag</span><span class="prop-value" id="prop-tag">—</span></div>
+        <div class="prop-row"><span class="prop-label">ID</span><input class="prop-input" id="prop-id" placeholder="none"></div>
+        <div class="prop-row"><span class="prop-label">Class</span><input class="prop-input" id="prop-class" placeholder="none"></div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">DIMENSIONS</div>
+        <div class="prop-grid-2">
+          <div class="prop-field"><label>Width</label><input class="prop-input" id="prop-width" placeholder="auto"></div>
+          <div class="prop-field"><label>Height</label><input class="prop-input" id="prop-height" placeholder="auto"></div>
+        </div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">SPACING</div>
+        <div class="prop-grid-2">
+          <div class="prop-field"><label>Margin</label><input class="prop-input" id="prop-margin" placeholder="0"></div>
+          <div class="prop-field"><label>Padding</label><input class="prop-input" id="prop-padding" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">TYPOGRAPHY</div>
+        <div class="prop-field"><label>Font Size</label><input class="prop-input" id="prop-font-size" placeholder="inherit"></div>
+        <div class="prop-field"><label>Font Weight</label><input class="prop-input" id="prop-font-weight" placeholder="inherit"></div>
+        <div class="prop-field"><label>Color</label>
+          <div class="color-row"><input type="color" id="prop-color" class="color-picker"><input class="prop-input" id="prop-color-text" placeholder="#000000"></div>
+        </div>
+        <div class="prop-field"><label>Text Align</label>
+          <div class="align-btns">
+            <button class="align-btn" data-align="left">⇤</button>
+            <button class="align-btn" data-align="center">↔</button>
+            <button class="align-btn" data-align="right">⇥</button>
+            <button class="align-btn" data-align="justify">⇔</button>
+          </div>
+        </div>
+        <div class="prop-field"><label>Text Position</label>
+          <div class="prop-grid-2">
+            <div><label style="font-size:10px">X (left)</label><input class="prop-input" id="prop-pos-x" placeholder="auto"></div>
+            <div><label style="font-size:10px">Y (top)</label><input class="prop-input" id="prop-pos-y" placeholder="auto"></div>
+          </div>
+        </div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">BACKGROUND</div>
+        <div class="prop-field"><label>Background</label>
+          <div class="color-row"><input type="color" id="prop-bg" class="color-picker"><input class="prop-input" id="prop-bg-text" placeholder="transparent"></div>
+        </div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">BORDER</div>
+        <div class="prop-grid-2">
+          <div class="prop-field"><label>Border</label><input class="prop-input" id="prop-border" placeholder="none"></div>
+          <div class="prop-field"><label>Radius</label><input class="prop-input" id="prop-border-radius" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-section-title">LAYOUT</div>
+        <div class="prop-field"><label>Display</label>
+          <select class="prop-select" id="prop-display">
+            <option value="">inherit</option>
+            <option value="block">block</option>
+            <option value="inline">inline</option>
+            <option value="inline-block">inline-block</option>
+            <option value="flex">flex</option>
+            <option value="grid">grid</option>
+            <option value="none">none</option>
+          </select>
+        </div>
+        <div class="prop-field"><label>Position</label>
+          <select class="prop-select" id="prop-position">
+            <option value="">static</option>
+            <option value="relative">relative</option>
+            <option value="absolute">absolute</option>
+            <option value="fixed">fixed</option>
+            <option value="sticky">sticky</option>
+          </select>
+        </div>
+        <div class="prop-field"><label>Opacity</label><input class="prop-input" id="prop-opacity" placeholder="1" type="range" min="0" max="1" step="0.01"></div>
+      </div>
+      <div class="prop-section">
+        <div class="prop-field">
+          <button class="prop-apply-btn" id="btn-apply-props">APPLY CHANGES</button>
+        </div>
+        <div class="prop-field">
+          <button class="prop-delete-btn" id="btn-delete-element">DELETE ELEMENT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-overlay" style="display:none;">
+  <div id="modal-new-file" class="modal" style="display:none;">
+    <div class="modal-header"><span>New File</span><button class="modal-close">✕</button></div>
+    <div class="modal-body">
+      <input class="modal-input" id="new-file-name" placeholder="filename.html">
+      <div class="modal-actions">
+        <button class="modal-btn-cancel">Cancel</button>
+        <button class="modal-btn-ok" id="confirm-new-file">Create</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-new-project" class="modal" style="display:none;">
+    <div class="modal-header"><span>New Project</span><button class="modal-close">✕</button></div>
+    <div class="modal-body">
+      <input class="modal-input" id="new-project-name" placeholder="my-project">
+      <p class="modal-hint">This will create a new project with starter files.</p>
+      <div class="modal-actions">
+        <button class="modal-btn-cancel">Cancel</button>
+        <button class="modal-btn-ok" id="confirm-new-project">Create</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-rename" class="modal" style="display:none;">
+    <div class="modal-header"><span>Rename File</span><button class="modal-close">✕</button></div>
+    <div class="modal-body">
+      <input class="modal-input" id="rename-input" placeholder="new-name.html">
+      <div class="modal-actions">
+        <button class="modal-btn-cancel">Cancel</button>
+        <button class="modal-btn-ok" id="confirm-rename">Rename</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-import-input" accept=".zip,.html,.css,.js,.json,.md" multiple style="display:none;">
+<input type="file" id="project-open-input" accept=".zip" style="display:none;">
+
+<!-- Monaco Editor -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

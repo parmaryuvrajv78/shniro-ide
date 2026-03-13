@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shniro — Live Code Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <span class="logo-icon">⟨/⟩</span>
+      <span class="logo-text">Shniro</span>
+    </div>
+    <div class="topbar-tabs">
+      <button class="tab-btn active" data-tab="html">HTML</button>
+      <button class="tab-btn" data-tab="css">CSS</button>
+      <button class="tab-btn" data-tab="js">JS</button>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-run" class="action-btn run">▶ Run</button>
+      <button id="btn-format" class="action-btn">⌘ Format</button>
+      <button id="btn-reset" class="action-btn danger">✕ Reset</button>
+      <button id="btn-inspector-toggle" class="action-btn inspector-toggle active">🔍 Inspector</button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="workspace">
+
+    <!-- LEFT: CODE EDITOR PANEL -->
+    <div class="panel editor-panel" id="editor-panel">
+      <div class="panel-header">
+        <span class="panel-title">Editor</span>
+        <div class="editor-info">
+          <span id="cursor-pos">Ln 1, Col 1</span>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <div class="editor-tab-content active" id="tab-html">
+          <div class="code-wrapper">
+            <div class="line-numbers" id="ln-html"></div>
+            <textarea class="code-editor" id="editor-html" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+        </div>
+        <div class="editor-tab-content" id="tab-css">
+          <div class="code-wrapper">
+            <div class="line-numbers" id="ln-css"></div>
+            <textarea class="code-editor" id="editor-css" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+        </div>
+        <div class="editor-tab-content" id="tab-js">
+          <div class="code-wrapper">
+            <div class="line-numbers" id="ln-js"></div>
+            <textarea class="code-editor" id="editor-js" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-statusbar">
+        <span id="status-msg">Ready</span>
+        <span class="auto-run-wrap">
+          <label class="toggle-label">
+            <input type="checkbox" id="auto-run" checked/>
+            <span class="toggle-track"></span>
+            Auto-run
+          </label>
+        </span>
+      </div>
+    </div>
+
+    <!-- RESIZE HANDLE -->
+    <div class="resize-handle" id="resize-editor-preview"></div>
+
+    <!-- RIGHT: PREVIEW PANEL -->
+    <div class="panel preview-panel" id="preview-panel">
+      <div class="panel-header">
+        <span class="panel-title">Preview</span>
+        <div class="preview-controls">
+          <button class="icon-btn" id="btn-refresh-preview" title="Refresh">↺</button>
+          <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">⤢</button>
+          <div class="device-btns">
+            <button class="device-btn active" data-w="100%" title="Desktop">🖥</button>
+            <button class="device-btn" data-w="768px" title="Tablet">📱</button>
+            <button class="device-btn" data-w="375px" title="Mobile">📲</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-body">
+        <div class="preview-frame-wrap" id="preview-frame-wrap">
+          <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+          <!-- Overlay for element picking -->
+          <div id="pick-overlay"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESIZE HANDLE 2 -->
+    <div class="resize-handle" id="resize-preview-inspector"></div>
+
+    <!-- INSPECTOR PANEL -->
+    <div class="panel inspector-panel" id="inspector-panel">
+      <div class="panel-header">
+        <span class="panel-title">Inspector</span>
+        <button class="icon-btn" id="btn-pick-element" title="Pick Element">🎯 Pick</button>
+      </div>
+
+      <div class="inspector-body" id="inspector-body">
+        <div class="inspector-empty" id="inspector-empty">
+          <div class="inspector-empty-icon">🎯</div>
+          <p>Click <strong>Pick</strong> then select<br/>an element in the preview.</p>
+        </div>
+
+        <div class="inspector-content" id="inspector-content" style="display:none">
+
+          <div class="insp-section">
+            <div class="insp-section-title">Selected Element</div>
+            <div class="insp-tag" id="insp-tag-display">&lt;div&gt;</div>
+          </div>
+
+          <!-- LAYOUT -->
+          <div class="insp-section">
+            <div class="insp-section-title">Layout</div>
+            <div class="insp-grid2">
+              <label>Width<input type="text" class="insp-input" id="insp-width" placeholder="auto"/></label>
+              <label>Height<input type="text" class="insp-input" id="insp-height" placeholder="auto"/></label>
+              <label>Padding<input type="text" class="insp-input" id="insp-padding" placeholder="0px"/></label>
+              <label>Margin<input type="text" class="insp-input" id="insp-margin" placeholder="0px"/></label>
+            </div>
+          </div>
+
+          <!-- POSITION -->
+          <div class="insp-section">
+            <div class="insp-section-title">Position</div>
+            <div class="insp-grid2">
+              <label>Top<input type="text" class="insp-input" id="insp-top" placeholder="auto"/></label>
+              <label>Left<input type="text" class="insp-input" id="insp-left" placeholder="auto"/></label>
+              <label>Position
+                <select class="insp-input" id="insp-position">
+                  <option value="">default</option>
+                  <option value="static">static</option>
+                  <option value="relative">relative</option>
+                  <option value="absolute">absolute</option>
+                  <option value="fixed">fixed</option>
+                </select>
+              </label>
+              <label>Z-Index<input type="text" class="insp-input" id="insp-zindex" placeholder="auto"/></label>
+            </div>
+            <div class="move-hint">💡 Drag element in preview to move it</div>
+          </div>
+
+          <!-- TYPOGRAPHY -->
+          <div class="insp-section">
+            <div class="insp-section-title">Typography</div>
+            <div class="insp-grid2">
+              <label>Font Size<input type="text" class="insp-input" id="insp-fontsize" placeholder="16px"/></label>
+              <label>Font Weight
+                <select class="insp-input" id="insp-fontweight">
+                  <option value="">default</option>
+                  <option value="300">300</option>
+                  <option value="400">400</option>
+                  <option value="500">500</option>
+                  <option value="600">600</option>
+                  <option value="700">700</option>
+                  <option value="900">900</option>
+                </select>
+              </label>
+              <label>Line Height<input type="text" class="insp-input" id="insp-lineheight" placeholder="normal"/></label>
+              <label>Text Align
+                <select class="insp-input" id="insp-textalign">
+                  <option value="">default</option>
+                  <option value="left">left</option>
+                  <option value="center">center</option>
+                  <option value="right">right</option>
+                  <option value="justify">justify</option>
+                </select>
+              </label>
+            </div>
+            <label class="insp-full">Color
+              <div class="color-row">
+                <input type="color" class="insp-color" id="insp-color" value="#000000"/>
+                <input type="text" class="insp-input" id="insp-color-text" placeholder="#000000"/>
+              </div>
+            </label>
+          </div>
+
+          <!-- APPEARANCE -->
+          <div class="insp-section">
+            <div class="insp-section-title">Appearance</div>
+            <label class="insp-full">Background
+              <div class="color-row">
+                <input type="color" class="insp-color" id="insp-bgcolor" value="#ffffff"/>
+                <input type="text" class="insp-input" id="insp-bgcolor-text" placeholder="transparent"/>
+              </div>
+            </label>
+            <div class="insp-grid2">
+              <label>Border Radius<input type="text" class="insp-input" id="insp-borderradius" placeholder="0px"/></label>
+              <label>Opacity<input type="text" class="insp-input" id="insp-opacity" placeholder="1"/></label>
+            </div>
+            <label class="insp-full">Border
+              <input type="text" class="insp-input" id="insp-border" placeholder="none"/>
+            </label>
+            <label class="insp-full">Box Shadow
+              <input type="text" class="insp-input" id="insp-boxshadow" placeholder="none"/>
+            </label>
+          </div>
+
+          <!-- CONTENT -->
+          <div class="insp-section">
+            <div class="insp-section-title">Content</div>
+            <label class="insp-full">Inner Text
+              <textarea class="insp-input insp-textarea" id="insp-innertext" rows="3" placeholder="Element text content..."></textarea>
+            </label>
+          </div>
+
+          <div class="insp-section">
+            <button class="insp-apply-btn" id="btn-apply-changes">Apply to Code</button>
+            <button class="insp-reset-btn" id="btn-reset-element">Reset Element</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONSOLE BAR -->
+  <div class="console-bar" id="console-bar">
+    <div class="console-header" id="console-toggle">
+      <span>Console</span>
+      <span id="console-count" class="console-count"></span>
+      <button class="icon-btn" id="btn-clear-console">Clear</button>
+    </div>
+    <div class="console-output" id="console-output"></div>
+  </div>
+
+  <script src="/js/editor.js"></script>
+</body>
+</html>
